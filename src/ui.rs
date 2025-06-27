@@ -1,3 +1,6 @@
+use crate::app::{App, CurrentScreen, CurrentlyEditing};
+use crate::data::Repository;
+use ratatui::widgets::{Cell, Row, Table};
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Style},
@@ -6,9 +9,53 @@ use ratatui::{
     Frame,
 };
 
-use crate::app::{App, CurrentScreen, CurrentlyEditing};
+pub fn ui(f: &mut Frame, app: &mut App) {
+    // Create the layout sections.
+    let chunks = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Min(1),
+        Constraint::Length(3),
+    ])
+    .split(f.area());
 
-pub fn ui(f: &mut Frame, app: &App) {
+    let title = Paragraph::new(Text::styled(
+        "Create New Json",
+        Style::default().fg(Color::Green),
+    ))
+    .block(Block::bordered());
+
+    let footer = Paragraph::new("Footer").block(Block::bordered());
+
+    let main = Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
+        .split(chunks[1]);
+
+    let repository = Repository::new();
+
+    let rows = repository.lessons.iter().enumerate().map(|(i, data)| {
+        let date = data.date;
+        let count = data.attendances.len();
+        Row::new(vec![
+            Cell::from(Text::from(format!("\n{date}\n"))),
+            Cell::from(Text::from(format!("\n{count}\n"))),
+        ])
+        // .style(Style::new().fg(self.colors.row_fg).bg(color))
+        .height(2)
+    });
+    let table = Table::new(
+        rows,
+        [
+            // + 1 is for padding.
+            Constraint::Length(20),
+            Constraint::Min(5),
+        ],
+    );
+
+    f.render_widget(title, chunks[0]);
+    f.render_widget(table, main[0]);
+    f.render_widget(footer, chunks[2]);
+}
+
+pub fn ui_old(f: &mut Frame, app: &App) {
     // Create the layout sections.
     let chunks = Layout::default()
         .direction(Direction::Vertical)
